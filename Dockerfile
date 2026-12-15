@@ -14,7 +14,7 @@ COPY config.toml ./
 RUN useradd --system --uid 10001 bridge
 USER bridge
 
-ENV PORT=8086 BRIDGE_CONFIG=/app/config.toml FORWARDED_ALLOW_IPS=*
+ENV PORT=8086 BRIDGE_CONFIG=/app/config.toml FORWARDED_ALLOW_IPS=127.0.0.1
 EXPOSE 8086
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD python -c "import os,urllib.request;urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health',timeout=4)"

@@ -10,8 +10,9 @@ services:
       - PORT=${PORT:-8086}
       - API_511_KEY=${API_511_KEY:?set API_511_KEY}
       - BART_API_KEY=${BART_API_KEY:-}
-      # Trust X-Forwarded-For only from these sources (the reverse proxy).
-      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-*}
+      # Trust X-Forwarded-For only from the reverse proxy (IPs or CIDRs). Behind NPM via
+      # a published port, connections come from the Docker bridge gateway: use 172.16.0.0/12.
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-127.0.0.1}
     # Optional: override the allowlist without rebuilding.
     # volumes:
     #   - ./config.toml:/app/config.toml:ro

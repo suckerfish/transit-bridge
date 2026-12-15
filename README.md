@@ -40,6 +40,7 @@ Compose: `compose.yaml`. Stack environment in Komodo:
 | `API_511_KEY` | Komodo secret |
 | `BIND_IP` | ampere Tailscale IP |
 | `HOST_PORT` | `8086` |
+| `FORWARDED_ALLOW_IPS` | `172.16.0.0/12` (Docker bridges; makes the per-IP limit use the real client IP) |
 
 NPM proxy host `transit.unit-02.com` → `http://<ampere tailscale ip>:8086`, Let's Encrypt, force SSL.
 
