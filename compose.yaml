@@ -1,0 +1,33 @@
+# Komodo stack: set BIND_IP, HOST_PORT and API_511_KEY in the stack environment.
+# Defaults stay generic so the repo holds no homelab details.
+services:
+  transit-bridge:
+    image: ${IMAGE:-transit-bridge:latest}
+    pull_policy: ${PULL_POLICY:-build}
+    build: .
+    container_name: transit-bridge
+    environment:
+      - PORT=${PORT:-8086}
+      - API_511_KEY=${API_511_KEY:?set API_511_KEY}
+      - BART_API_KEY=${BART_API_KEY:-}
+      # Trust X-Forwarded-For only from these sources (the reverse proxy).
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-*}
+    # Optional: override the allowlist without rebuilding.
+    # volumes:
+    #   - ./config.toml:/app/config.toml:ro
+    ports:
+      - "${BIND_IP:-0.0.0.0}:${HOST_PORT:-8086}:${PORT:-8086}"
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 128m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request;urllib.request.urlopen('http://127.0.0.1:${PORT:-8086}/health',timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}

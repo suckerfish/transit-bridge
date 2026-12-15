@@ -1,0 +1,31 @@
+# Allowlist and tuning for transit-bridge. No secrets here.
+# Keys come from env vars or Docker secrets (see README.md).
+
+[muni]
+agency = "SF"
+cache_ttl_s = 90
+# 511 allows 60 calls per 3600 s per key. Keep a margin.
+budget_per_hour = 55
+max_arrivals = 6
+
+[[muni.stops]]
+id = "17874"
+name = "Union Square/Market St (T southbound)"
+lines = ["T"]
+
+[[muni.stops]]
+id = "17355"
+name = "3rd St & 20th St (T northbound)"
+lines = ["T"]
+
+[muni.colors]
+T = "#BF2B45"
+
+[bart]
+cache_ttl_s = 60
+max_arrivals = 6
+stations = ["DUBL"]
+
+[limits]
+# Per client IP, sliding window.
+requests_per_minute = 20
