@@ -213,12 +213,15 @@ async def access_log_and_limit(request: Request, call_next):
         resp = error(429, "rate_limited", "Too many requests from this IP.", {"Retry-After": "60"})
     else:
         resp = await call_next(request)
-    log.info(
-        "request",
-        extra={"fields": {"method": request.method, "path": request.url.path, "query": request.url.query,
-                          "status": resp.status_code, "ip": ip,
-                          "dur_ms": round((time.monotonic() - t0) * 1000)}},
-    )
+    if request.url.path == "/health" and ip in ("127.0.0.1", "::1"):
+        return resp  # container healthcheck: skip, it fires every 30 s
+    fields = {"method": request.method, "path": request.url.path, "query": request.url.query,
+              "status": resp.status_code, "ip": ip, "ua": request.headers.get("user-agent", "")[:200],
+              "dur_ms": round((time.monotonic() - t0) * 1000)}
+    if resp.status_code == 429:
+        log.warning("rate limited", extra={"fields": fields})
+    else:
+        log.info("request", extra={"fields": fields})
     return resp
 
 

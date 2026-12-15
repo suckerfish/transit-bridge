@@ -189,3 +189,23 @@ def test_bart_station_allowlist_and_default(env):
         assert client.get(f"/bart?station={code}").status_code == 200
     client.get("/bart")
     assert up.calls[-1].url.params["orig"] == "DUBL"  # default stays DUBL, not alphabetical
+
+
+def test_access_log_fields_and_levels(env):
+    client, _, _, sink = env
+    for _ in range(21):
+        client.get("/bart", headers={"User-Agent": "widget/1"})
+    logs = [json.loads(line) for line in sink.lines]
+    req = [x for x in logs if x["msg"] == "request"]
+    assert req and req[0]["ua"] == "widget/1" and req[0]["status"] == 200
+    limited = [x for x in logs if x["msg"] == "rate limited"]
+    assert len(limited) == 1 and limited[0]["level"] == "warning" and limited[0]["status"] == 429
+
+
+def test_local_healthcheck_not_logged(env):
+    client, _, _, sink = env
+    local = TestClient(main.app, client=("127.0.0.1", 50000))
+    assert local.get("/health").status_code == 200
+    assert not any("/health" in line for line in sink.lines)
+    client.get("/health")  # a remote caller is still logged
+    assert any('"path":"/health"' in line for line in sink.lines)
