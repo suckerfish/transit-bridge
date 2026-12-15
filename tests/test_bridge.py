@@ -181,3 +181,11 @@ def test_real_511_recordings(stop_id, dest):
     assert stop["arrivals"], "recording should contain arrivals"
     assert all(a["line"] == "T" and dest in a["dest"] and a["color"] == "#BF2B45" for a in stop["arrivals"])
     assert [a["at"] for a in stop["arrivals"]] == sorted(a["at"] for a in stop["arrivals"])
+
+
+def test_bart_station_allowlist_and_default(env):
+    client, up, _, _ = env
+    for code in ("24TH", "16th", "CIVC", "POWL"):
+        assert client.get(f"/bart?station={code}").status_code == 200
+    client.get("/bart")
+    assert up.calls[-1].url.params["orig"] == "DUBL"  # default stays DUBL, not alphabetical

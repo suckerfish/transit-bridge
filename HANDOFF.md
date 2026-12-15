@@ -7,12 +7,13 @@ Keyless, plain HTTPS GET, JSON. No headers needed. Contract version `v: 1`.
 - `GET /muni?stops=17874,17355` — `stops` optional (omit = both, in this order).
   - `17874` Union Square/Market St, T **southbound** (to Sunnydale)
   - `17355` 3rd St & 20th St, T **northbound** (to Chinatown)
-- `GET /bart?station=DUBL` — `station` optional (omit = DUBL). Only `DUBL` is allowed.
+- `GET /bart?station=DUBL` — `station` optional (omit = DUBL). Allowed: `DUBL`, `24TH`, `16TH`, `CIVC`, `POWL`.
+  Returns all lines and directions (up to 20 trains); filter Blue → Dublin/Pleasanton in the widget.
 - `GET /health` — `{"ok": true, ...}`
 
 ### Shape (both endpoints)
 `{"v":1, "updated":<epoch ms>, "stale":bool, "stops":[{"id","name","arrivals":[{"line","dest","minutes","at":<epoch ms>,"color"?}], "error"?}]}`
-- Arrivals sorted soonest first, max 6, may be `[]`.
+- Arrivals sorted soonest first, max 6 (Muni) / 20 (BART), may be `[]`.
 - `minutes` is computed when served; `at` is the absolute predicted time. Count down from `at` between polls.
 - Data refreshes at most every 90 s (Muni) / 60 s (BART). Polling faster returns the same data.
 

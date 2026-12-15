@@ -8,7 +8,7 @@ Breaking changes bump `v` and get a new contract section; fields are only ever a
 | Endpoint | Params | Allowlist |
 | --- | --- | --- |
 | `GET /muni` | `stops` (optional): comma-separated 511 stop codes, max 10. Omitted = all allowlisted stops, in config order. | `17874` Union Square/Market St, T southbound (to Sunnydale) · `17355` 3rd St & 20th St, T northbound (to Chinatown) |
-| `GET /bart` | `station` (optional, case-insensitive): BART station abbreviation. Omitted = first allowlisted. | `DUBL` Dublin/Pleasanton |
+| `GET /bart` | `station` (optional, case-insensitive): BART station abbreviation. Omitted = `DUBL`. | `DUBL` Dublin/Pleasanton · `24TH` 24th St Mission · `16TH` 16th St Mission · `CIVC` Civic Center/UN Plaza · `POWL` Powell St |
 | `GET /health` | — | — |
 
 ## Success shape (200)
@@ -37,7 +37,7 @@ Breaking changes bump `v` and get a new contract section; fields are only ever a
 | `updated` | Epoch ms when the oldest upstream data in this response was fetched. |
 | `stale` | `true` if any stop's data could not be refreshed and older cached data is shown. |
 | `stops[].id` / `name` | Stop code (Muni) or station abbreviation (BART), and a display name. |
-| `stops[].arrivals` | Sorted soonest first, at most 6. May be empty (no service). |
+| `stops[].arrivals` | Sorted soonest first, all lines and directions. At most 6 (Muni) or 20 (BART). May be empty (no service). |
 | `arrivals[].line` | Muni route (`T`) or BART line color name (`Blue`, `Yellow`, …). |
 | `arrivals[].dest` | Destination text from the upstream. |
 | `arrivals[].minutes` | Whole minutes until arrival, computed when the response is served. `0` = arriving/leaving. |

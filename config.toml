@@ -23,8 +23,10 @@ T = "#BF2B45"
 
 [bart]
 cache_ttl_s = 60
-max_arrivals = 6
-stations = ["DUBL"]
+# Stations serve many lines; keep enough that later trains on one line still fit.
+max_arrivals = 20
+# First entry is the default when /bart has no station param.
+stations = ["DUBL", "24TH", "16TH", "CIVC", "POWL"]
 
 [limits]
 # Per client IP, sliding window.

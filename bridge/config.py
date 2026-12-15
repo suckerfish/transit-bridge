@@ -26,7 +26,7 @@ class Config:
     muni_colors: dict[str, str]
     bart_ttl: float
     bart_max: int
-    bart_stations: frozenset[str]
+    bart_stations: tuple[str, ...]  # config order; first is the default
     ip_per_minute: int
     key_511: str | None
     key_bart: str
@@ -57,7 +57,7 @@ def load(path: str | None = None) -> Config:
         muni_colors=dict(muni.get("colors", {})),
         bart_ttl=float(bart.get("cache_ttl_s", 60)),
         bart_max=int(bart.get("max_arrivals", 6)),
-        bart_stations=frozenset(s.upper() for s in bart["stations"]),
+        bart_stations=tuple(dict.fromkeys(s.upper() for s in bart["stations"])),
         ip_per_minute=int(raw.get("limits", {}).get("requests_per_minute", 20)),
         key_511=_secret("API_511_KEY"),
         key_bart=_secret("BART_API_KEY") or BART_PUBLIC_KEY,

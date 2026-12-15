@@ -196,7 +196,7 @@ async def lifespan(app: FastAPI):
     cfg = config_mod.load()
     async with make_client() as client:
         app.state.st = State(cfg, client)
-        log.info("started", extra={"fields": {"muni_stops": sorted(cfg.muni_stops), "bart": sorted(cfg.bart_stations),
+        log.info("started", extra={"fields": {"muni_stops": sorted(cfg.muni_stops), "bart": list(cfg.bart_stations),
                                               "key_511": bool(cfg.key_511)}})
         yield
 
@@ -261,7 +261,7 @@ async def muni(request: Request, stops: str | None = None):
 @app.get("/bart")
 async def bart(request: Request, station: str | None = None):
     st: State = request.app.state.st
-    code = (station or "").strip().upper() or sorted(st.cfg.bart_stations)[0]
+    code = (station or "").strip().upper() or st.cfg.bart_stations[0]
     if code not in st.cfg.bart_stations:
         return error(403, "station_not_allowed", f"Not in allowlist: {code[:8]}")
     return await _serve(st, "bart", [code], st.cfg.bart_max)
