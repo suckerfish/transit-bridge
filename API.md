@@ -43,6 +43,7 @@ Breaking changes bump `v` and get a new contract section; fields are only ever a
 | `arrivals[].minutes` | Whole minutes until arrival, computed when the response is served. `0` = arriving/leaving. |
 | `arrivals[].at` | Predicted arrival, epoch ms. Prefer this for countdowns between polls. |
 | `arrivals[].color` | Optional. Line color as `#RRGGBB`. |
+| `arrivals[].cars` | Optional, BART only. Train length in cars, as an integer. Absent when BART does not report it. |
 | `stops[].error` | Optional. Present only when that stop failed to refresh (see codes). |
 
 Data freshness: Muni is cached 90 s, BART 60 s. Polling faster returns the same data.

@@ -87,6 +87,9 @@ def parse_bart(body: bytes, station: str, fetched_ms: int) -> dict:
             }
             if est.get("hexcolor"):
                 item["color"] = est["hexcolor"].upper()
+            length = str(est.get("length", ""))
+            if length.isdecimal() and int(length) > 0:
+                item["cars"] = int(length)
             arrivals.append(item)
     arrivals.sort(key=lambda a: a["at"])
     return {"id": st.get("abbr", station), "name": st.get("name", station), "arrivals": arrivals}

@@ -12,9 +12,10 @@ Keyless, plain HTTPS GET, JSON. No headers needed. Contract version `v: 1`.
 - `GET /health` — `{"ok": true, ...}`
 
 ### Shape (both endpoints)
-`{"v":1, "updated":<epoch ms>, "stale":bool, "stops":[{"id","name","arrivals":[{"line","dest","minutes","at":<epoch ms>,"color"?}], "error"?}]}`
+`{"v":1, "updated":<epoch ms>, "stale":bool, "stops":[{"id","name","arrivals":[{"line","dest","minutes","at":<epoch ms>,"color"?,"cars"?}], "error"?}]}`
 - Arrivals sorted soonest first, max 6 (Muni) / 20 (BART), may be `[]`.
 - `minutes` is computed when served; `at` is the absolute predicted time. Count down from `at` between polls.
+- `cars` (BART only) is the train length in cars. It is left out when BART does not report it, so handle it missing.
 - Data refreshes at most every 90 s (Muni) / 60 s (BART). Polling faster returns the same data.
 
 ### Example: `/muni`
@@ -24,7 +25,7 @@ Keyless, plain HTTPS GET, JSON. No headers needed. Contract version `v: 1`.
 
 ### Example: `/bart?station=DUBL`
 ```json
-{"v":1,"updated":1797310219815,"stale":false,"stops":[{"id":"DUBL","name":"Dublin/Pleasanton","arrivals":[{"line":"Blue","dest":"Daly City","minutes":15,"at":1797311179815,"color":"#0099CC"},{"line":"Blue","dest":"Daly City","minutes":35,"at":1797312379815,"color":"#0099CC"}]}]}
+{"v":1,"updated":1797310219815,"stale":false,"stops":[{"id":"DUBL","name":"Dublin/Pleasanton","arrivals":[{"line":"Blue","dest":"Daly City","minutes":15,"at":1797311179815,"color":"#0099CC","cars":6},{"line":"Blue","dest":"Daly City","minutes":35,"at":1797312379815,"color":"#0099CC","cars":6}]}]}
 ```
 
 ### Stale and errors

@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from bridge import main
+from bridge.sources import parse_bart
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = Path(__file__).resolve().parent / "fixtures"
@@ -82,6 +83,20 @@ def test_bart_contract(env):
     assert (stop["id"], stop["name"]) == ("DUBL", "Dublin/Pleasanton")
     assert [(a["line"], a["dest"], a["minutes"], a["color"]) for a in stop["arrivals"]] == [
         ("Blue", "Daly City", 19, "#0099CC"), ("Blue", "Daly City", 39, "#0099CC")]
+    assert [a["cars"] for a in stop["arrivals"]] == [6, 6]
+
+
+@pytest.mark.parametrize("length", [None, "", "0", "n/a"])
+def test_bart_unknown_length_is_omitted(length):
+    doc = json.loads((FIX / "bart_dubl.json").read_bytes())
+    est = doc["root"]["station"][0]["etd"][0]["estimate"][0]
+    if length is None:
+        del est["length"]
+    else:
+        est["length"] = length
+    arrivals = parse_bart(json.dumps(doc).encode(), "DUBL", T0)["arrivals"]
+    assert len(arrivals) == 2
+    assert "cars" not in arrivals[0] and arrivals[1]["cars"] == 6
 
 
 def test_cache_hits_upstream_once(env):

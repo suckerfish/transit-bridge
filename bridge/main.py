@@ -167,7 +167,7 @@ def render(stops: list[tuple[dict, int, bool, str | None]], max_n: int) -> dict:
             if a["at"] < now - 30_000:  # drop vehicles that already left
                 continue
             arrivals.append({"line": a["line"], "dest": a["dest"], "minutes": max(0, (a["at"] - now) // 60_000),
-                             "at": a["at"], **({"color": a["color"]} if "color" in a else {})})
+                             "at": a["at"], **{k: a[k] for k in ("color", "cars") if k in a}})
             if len(arrivals) >= max_n:
                 break
         item = {"id": stop["id"], "name": stop["name"], "arrivals": arrivals}
